@@ -2,10 +2,13 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import type { User } from "firebase/auth"; // ✅ importación de tipo
+import type { User } from "firebase/auth";
 import { auth } from "./firebase";
+
 import Login from "../pages/Login";
 import Dashboard from "../pages/Dashboard";
+import Departments from "../pages/Departments";
+import DashboardLayout from "../components/DashboardLayout";
 
 export default function AppRoutes() {
     const [user, setUser] = useState<User | null>(null);
@@ -30,15 +33,25 @@ export default function AppRoutes() {
     return (
         <BrowserRouter>
             <Routes>
+                {/* Ruta de login */}
                 <Route
                     path="/login"
                     element={!user ? <Login /> : <Navigate to="/dashboard" replace />}
                 />
+
+                {/* Rutas internas protegidas */}
+                {user && (
+                    <Route element={<DashboardLayout />}>
+                        <Route path="/dashboard" element={<Dashboard />} />
+                        <Route path="/departments" element={<Departments />} />
+                    </Route>
+                )}
+
+                {/* Redirección por defecto */}
                 <Route
-                    path="/dashboard"
-                    element={user ? <Dashboard /> : <Navigate to="/login" replace />}
+                    path="*"
+                    element={<Navigate to={user ? "/dashboard" : "/login"} replace />}
                 />
-                <Route path="*" element={<Navigate to="/login" replace />} />
             </Routes>
         </BrowserRouter>
     );
