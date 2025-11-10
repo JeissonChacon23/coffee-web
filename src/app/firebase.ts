@@ -1,77 +1,89 @@
-import { initializeApp, type FirebaseApp } from "firebase/app";
-import { getAuth, type Auth } from "firebase/auth";
-import {
-    getFirestore,
-    type Firestore,
-    collection,
-    addDoc,
-    getDocs,
-    serverTimestamp,
-} from "firebase/firestore";
+import { initializeApp } from "firebase/app";
+import {addDoc, collection, getDocs, getFirestore, deleteDoc, updateDoc, doc} from "firebase/firestore";
+import { getAuth } from "firebase/auth";
 import type {Department} from "../model/Deparment.ts";
+import type {Town} from "../model/Town.ts";
 
-// 🔧 Configuración de Firebase usando variables de entorno
 const firebaseConfig = {
-    apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-    authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-    projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-    storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-    appId: import.meta.env.VITE_FIREBASE_APP_ID,
-    measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
+    apiKey: "AIzaSyBAAd2I8liZy_vlfWQbdEr5h6B4dl8vqqU",
+    authDomain: "coffee-ios-d5509.firebaseapp.com",
+    projectId: "coffee-ios-d5509",
+    storageBucket: "coffee-ios-d5509.firebasestorage.app",
+    messagingSenderId: "562664599839",
+    appId: "1:562664599839:web:1f8c0addaf91948902802a",
+    measurementId: "G-PNMZW1LPL8"
 };
 
-// ✅ Inicializar Firebase
-const app: FirebaseApp = initializeApp(firebaseConfig);
-export const auth: Auth = getAuth(app);
-export const db: Firestore = getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
 
-console.log("✅ Firebase App inicializada:", app.name);
-console.log("✅ Auth inicializado");
-console.log("✅ Firestore inicializado");
+export { db, auth };
 
-// 🟢 Función para agregar un departamento
-export async function agregarDepartamento(department?: Partial<Department>): Promise<void> {
+
+// 🟢 Agregar un nuevo departamento
+export async function agregarDepartamento(dep: Department) {
     try {
-        const ref = collection(db, "departments");
-
-        // Si no hay parámetros, generamos un departamento de prueba
-        const newDepartment:Department = {
-            id: crypto.randomUUID(),
-            name: department?.name || "Departamento de Prueba",
-            code: department?.code || "DP-001",
-            region: department?.region || "Región Andina",
-            capital: department?.capital || "Ciudad Prueba",
-            active: department?.active ?? true,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-        };
-
-        const docRef = await addDoc(ref, {
-            ...newDepartment,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-        });
-
-        console.log("✅ Departamento agregado con ID:", docRef.id);
+        const docRef = await addDoc(collection(db, "departments"), dep);
+        console.log("Departamento agregado con ID:", docRef.id);
     } catch (error) {
-        console.error("❌ Error al agregar departamento:", error);
+        console.error("Error agregando departamento:", error);
     }
 }
 
-// 🟣 Función para listar todos los departamentos
+// 🟣 Listar todos los departamentos
 export async function listarDepartamentos(): Promise<Department[]> {
     try {
-        const ref = collection(db, "departments");
-        const snapshot = await getDocs(ref);
-        const departamentos: Department[] = snapshot.docs.map((doc) => ({
+        const snapshot = await getDocs(collection(db, "departments"));
+        return snapshot.docs.map((doc) => ({
             id: doc.id,
             ...(doc.data() as Department),
         }));
-        console.log("📋 Departamentos:", departamentos);
-        return departamentos;
     } catch (error) {
-        console.error("❌ Error al listar departamentos:", error);
+        console.error("Error listando departamentos:", error);
         return [];
     }
 }
+
+export async function eliminarDepartamento(id: string) {
+    await deleteDoc(doc(db, "departments", id));
+}
+
+export async function actualizarDepartamento(id: string, data: any) {
+    await updateDoc(doc(db, "departments", id), data);
+}
+
+// 🔹 Listar municipios
+export const listarMunicipios = async () => {
+    const querySnapshot = await getDocs(collection(db, "towns"));
+    return querySnapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+    }));
+};
+
+export const agregarMunicipio = async (town: Town) => {
+    try {
+        // no incluimos el id, Firestore lo genera solo
+        await addDoc(collection(db, "towns"), {
+            name: town.name,
+            departmentId: town.departmentId,
+            departmentName: town.departmentName,
+            postalCode: town.postalCode,
+            active: town.active,
+        });
+    } catch (error) {
+        console.error("Error al agregar municipio:", error);
+        throw error;
+    }
+};
+
+// ✅ Función para agregar un caficultor
+export const agregarCaficultor = async (farmer: any) => {
+    try {
+        await addDoc(collection(db, "farmers"), farmer);
+    } catch (error) {
+        console.error("Error al agregar caficultor:", error);
+        throw error;
+    }
+};

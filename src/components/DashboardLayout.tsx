@@ -12,8 +12,8 @@ export default function DashboardLayout() {
         navigate("/login");
     };
 
-    // Helper para saber si una ruta está activa
-    const isActive = (path: string) => location.pathname === path;
+    // ✅ Helper mejorado: reconoce rutas que empiezan por el path
+    const isActive = (path: string) => location.pathname.startsWith(path);
 
     return (
         <div className="min-h-screen bg-gray-50">
@@ -31,13 +31,10 @@ export default function DashboardLayout() {
 
                         {/* 🔸 Navegación */}
                         <nav className="flex items-center gap-1">
-                            <NavLink to="/dashboard" active={isActive("/dashboard")}>
-                                Inicio
-                            </NavLink>
                             <NavLink to="/departments" active={isActive("/departments")}>
                                 Departamentos
                             </NavLink>
-                            <NavLink to="/municipalities" active={isActive("/municipalities")}>
+                            <NavLink to="/towns" active={isActive("/towns")}>
                                 Municipios
                             </NavLink>
                             <NavLink to="/farmers" active={isActive("/farmers")}>
@@ -49,16 +46,13 @@ export default function DashboardLayout() {
                             <NavLink to="/crops" active={isActive("/crops")}>
                                 Cultivos
                             </NavLink>
-                            <NavLink to="/coffee-types" active={isActive("/coffee-types")}>
-                                Tipos de Café
+                            <NavLink to="/coffee" active={isActive("/coffee")}>
+                                Café
                             </NavLink>
                         </nav>
 
                         {/* 🔸 Usuario y logout */}
                         <div className="flex items-center gap-4">
-                            <div className="text-sm text-gray-600">
-                                {auth.currentUser?.email}
-                            </div>
                             <button
                                 onClick={handleLogout}
                                 className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
@@ -78,16 +72,25 @@ export default function DashboardLayout() {
     );
 }
 
-// Componente auxiliar para los links de navegación
-function NavLink({ to, active, children }: { to: string; active: boolean; children: React.ReactNode }) {
+// 🔸 Componente auxiliar para los links de navegación
+function NavLink({
+                     to,
+                     active,
+                     children,
+                 }: {
+    to: string;
+    active: boolean;
+    children: React.ReactNode;
+}) {
     return (
         <Link
             to={to}
             className={`
                 px-4 py-2 rounded-lg text-sm font-medium transition-colors
-                ${active
-                ? "bg-blue-50 text-blue-600"
-                : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
+                ${
+                active
+                    ? "bg-blue-50 text-blue-600"
+                    : "text-gray-700 hover:bg-gray-100 hover:text-gray-900"
             }
             `}
         >

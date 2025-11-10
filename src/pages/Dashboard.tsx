@@ -36,12 +36,11 @@ export default function Dashboard() {
                         color="blue"
                     />
                     <DashboardCard
-                        to="/municipalities"
+                        to="/towns"
                         icon="🏙️"
                         title="Municipios"
                         description="Administrar municipios"
                         color="green"
-                        disabled
                     />
                     <DashboardCard
                         to="/farmers"
@@ -49,7 +48,6 @@ export default function Dashboard() {
                         title="Caficultores"
                         description="Registrar y gestionar caficultores"
                         color="orange"
-                        disabled
                     />
                     <DashboardCard
                         to="/farms"
@@ -57,7 +55,6 @@ export default function Dashboard() {
                         title="Fincas"
                         description="Administrar fincas cafeteras"
                         color="purple"
-                        disabled
                     />
                     <DashboardCard
                         to="/crops"
@@ -65,15 +62,13 @@ export default function Dashboard() {
                         title="Cultivos"
                         description="Gestionar cultivos de café"
                         color="teal"
-                        disabled
                     />
                     <DashboardCard
-                        to="/coffee-types"
+                        to="/coffee"
                         icon="☕"
-                        title="Tipos de Café"
+                        title="Café"
                         description="Catálogo de variedades de café"
                         color="amber"
-                        disabled
                     />
                 </div>
             </div>
